@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transport in Cells - Interactive Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f8fafc;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s;
+        }
+
+        .interactive-box {
+            border: 2px dashed #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            background: #ffffff;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .stoma {
+            transition: all 0.5s ease;
+        }
+
+        /* Potato Simulation Styles */
+        .potato-cylinder {
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+        .tube {
+            border: 3px solid #cbd5e1;
+            border-top: none;
+            border-radius: 0 0 2rem 2rem;
+            background: linear-gradient(to bottom, transparent 20%, rgba(59, 130, 246, 0.1) 20%);
+        }
+
+        /* Graph Styles */
+        .graph-line {
+            transition: stroke-dashoffset 2s ease-in-out;
+        }
+        .data-point {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .data-point:hover {
+            r: 6;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-end">
+            <div class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#diffusion" class="hover:text-blue-600 transition">Diffusion</a>
+                <a href="#osmosis" class="hover:text-teal-600 transition">Osmosis</a>
+                <a href="#practical" class="hover:text-purple-600 transition">Practical</a>
+                <a href="#active-transport" class="hover:text-orange-600 transition">Active Transport</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="max-w-4xl mx-auto px-4 py-12 text-center">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-6 tracking-tight">Transport in Cells</h1>
+        <p class="text-lg text-slate-600 mb-8 max-w-2xl mx-auto">
+            Explore how substances move across membranes through diffusion, osmosis, and active transport.
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+            <div class="card p-6 border-l-4 border-blue-500">
+                <h3 class="font-bold text-blue-500 mb-2 uppercase text-xs tracking-wider">Learning Objectives</h3>
+                <ul class="text-sm space-y-2 text-slate-600">
+                    <li>• Describe diffusion, osmosis, and active transport</li>
+                    <li>• Compare modes of cellular transport</li>
+                    <li>• Investigate concentration effects on plant tissue mass</li>
+                </ul>
+            </div>
+            <div class="card p-6 border-l-4 border-teal-500">
+                <h3 class="font-bold text-teal-500 mb-2 uppercase text-xs tracking-wider">Keywords</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="bg-slate-100 px-2 py-1 rounded text-xs">Diffusion</span>
+                    <span class="bg-slate-100 px-2 py-1 rounded text-xs">Osmosis</span>
+                    <span class="bg-slate-100 px-2 py-1 rounded text-xs">Active Transport</span>
+                    <span class="bg-slate-100 px-2 py-1 rounded text-xs">Energy (ATP)</span>
+                    <span class="bg-slate-100 px-2 py-1 rounded text-xs">Hypertonic</span>
+                    <span class="bg-slate-100 px-2 py-1 rounded text-xs">Isotonic</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 space-y-24 pb-24">
+
+        <!-- SECTION: DIFFUSION -->
+        <section id="diffusion" class="scroll-mt-20">
+            <div class="flex items-center space-x-4 mb-8">
+                <div class="p-3 bg-blue-100 text-blue-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold">Diffusion</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                <div>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        Diffusion is the <strong class="text-slate-900">spreading of particles</strong> from a region of <span class="text-blue-600 font-bold">high concentration</span> to a region of <span class="text-blue-400 font-bold">low concentration</span>.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-blue-800 mb-1">Passive Transport</h4>
+                            <p class="text-sm text-blue-600">It does not involve the use of energy (ATP).</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 border rounded-lg text-sm bg-white">
+                                <span class="block font-bold mb-1">Temperature</span>
+                                Faster particles move more.
+                            </div>
+                            <div class="p-3 border rounded-lg text-sm bg-white">
+                                <span class="block font-bold mb-1">Surface Area</span>
+                                More room for movement.
+                            </div>
+                            <div class="p-3 border rounded-lg text-sm bg-white">
+                                <span class="block font-bold mb-1">Concentration</span>
+                                Steeper gradient = faster.
+                            </div>
+                            <div class="p-3 border rounded-lg text-sm bg-white">
+                                <span class="block font-bold mb-1">Distance</span>
+                                Shorter is faster.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interactive-box relative h-64 overflow-hidden bg-slate-900" id="diffusion-sim">
+                    <div class="absolute inset-y-0 left-0 we-1/2 bg-blue-500/10 flex items-center justify-center pointer-events-none">
+                        <span class="text-blue-400/30 text-xs font-bold uppercase tracking-widest">High Concentration</span>
+                    </div>
+                    <div class="absolute inset-y-0 right-0 we-1/2 bg-slate-800/10 flex items-center justify-center pointer-events-none">
+                        <span class="text-slate-400/30 text-xs font-bold uppercase tracking-widest">Low Concentration</span>
+                    </div>
+                    <div id="particle-container" class="relative w-full h-full"></div>
+                    <button onclick="resetDiffusion()" class="absolute bottom-4 right-4 bg-white/10 hover:bg-white/20 text-white px-3 py-1 rounded text-xs transition border border-white/20">Reset Simulation</button>
+                </div>
+            </div>
+
+            <!-- Biological Examples: Diffusion -->
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card p-5 border-t-4 border-blue-400">
+                    <h4 class="font-bold text-slate-800 mb-2 flex items-center">
+                        <span class="mr-2">🫁</span> Lungs & Gills
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        In the <strong>alveoli</strong>, Oxygen diffuses into capillaries (high to low) and CO<sub>2</sub> diffuses into the alveoli. In <strong>fish gills</strong>, dissolved oxygen passes from water into the blood.
+                    </p>
+                </div>
+                <div class="card p-5 border-t-4 border-blue-400">
+                    <h4 class="font-bold text-slate-800 mb-2 flex items-center">
+                        <span class="mr-2">🌿</span> Plant Leaves
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        CO<sub>2</sub> diffuses from air through the <strong>stomata</strong> into the leaf for photosynthesis. Oxygen produced during photosynthesis diffuses out. Air spaces in spongy tissue help gas movement.
+                    </p>
+                </div>
+                <div class="card p-5 border-t-4 border-blue-400">
+                    <h4 class="font-bold text-slate-800 mb-2 flex items-center">
+                        <span class="mr-2">🧫</span> Unicellular Life
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Organisms like Amoeba exchange substances by diffusion across their surface because they have a <strong>large surface area to volume ratio</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- PROGRESS CHECK: DIFFUSION -->
+            <div class="mt-8 bg-blue-50 p-6 rounded-xl border border-blue-100">
+                <h3 class="font-bold text-blue-800 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                    Progress Check: Diffusion
+                </h3>
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-700 font-medium">1. How does a higher temperature affect the rate of diffusion?</p>
+                    <div class="flex flex-col space-y-2">
+                        <label class="flex items-center space-x-2 text-sm text-slate-600 p-2 rounded hover:bg-white transition cursor-pointer">
+                            <input type="radio" name="diff-q1" value="0" class="text-blue-600"> <span>It slows it down because particles have less energy.</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-sm text-slate-600 p-2 rounded hover:bg-white transition cursor-pointer">
+                            <input type="radio" name="diff-q1" value="1" class="text-blue-600"> <span>It speeds it up because particles have more kinetic energy.</span>
+                        </label>
+                    </div>
+                    <button onclick="checkSectionProgress('diff', 1)" class="bg-blue-600 text-white px-4 py-2 rounded text-xs font-bold hover:bg-blue-700 transition">Check Answer</button>
+                    <div id="diff-feedback" class="text-xs font-bold mt-2 hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: OSMOSIS -->
+        <section id="osmosis" class="scroll-mt-20">
+            <div class="flex items-center space-x-4 mb-8">
+                <div class="p-3 bg-teal-100 text-teal-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold">Osmosis</h2>
+            </div>
+
+            <div class="card p-8 mb-12 bg-teal-50/50 border border-teal-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <p class="text-slate-700 text-lg leading-relaxed mb-6">
+                            Osmosis is the diffusion of <strong class="text-teal-600 underline decoration-2">water molecules</strong> from a <span class="bg-teal-200/50 px-1">dilute solution</span> to a <span class="bg-teal-400/20 px-1">concentrated solution</span> through a <strong class="text-slate-900">semi-permeable membrane</strong>.
+                        </p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="text-center p-3 bg-white rounded-lg shadow-sm">
+                                <span class="block font-bold text-sm">Isotonic</span>
+                                <span class="text-[10px] text-slate-500">Same concentration</span>
+                            </div>
+                            <div class="text-center p-3 bg-white rounded-lg shadow-sm">
+                                <span class="block font-bold text-sm text-blue-500">Hypotonic</span>
+                                <span class="text-[10px] text-slate-500">Dilute outside</span>
+                            </div>
+                            <div class="text-center p-3 bg-white rounded-lg shadow-sm">
+                                <span class="block font-bold text-sm text-red-500">Hypertonic</span>
+                                <span class="text-[10px] text-slate-500">Concentrated outside</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="interactive-box h-48 flex items-center justify-center bg-white" id="osmosis-sim">
+                        <!-- Osmosis SVG -->
+                        <svg width="300" height="150" viewBox="0 0 300 150">
+                            <rect x="0" y="0" width="300" height="150" fill="#f0f9ff" />
+                            <!-- Membrane -->
+                            <line x1="150" y1="0" x2="150" y2="150" stroke="#64748b" stroke-width="2" stroke-dasharray="8 4" />
+                            <!-- Molecules will be injected by JS -->
+                            <g id="osmosis-molecules"></g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biological Examples: Osmosis -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card p-6 bg-white flex items-start space-x-4">
+                    <div class="p-3 bg-teal-50 rounded-lg text-teal-600 font-bold">🪴</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Root Hair Cells</h4>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Water potential is higher in the soil than inside the cell. Water diffuses into the root hair cells by osmosis to keep the plant hydrated.
+                        </p>
+                    </div>
+                </div>
+                <div class="card p-6 bg-white flex items-start space-x-4">
+                    <div class="p-3 bg-teal-50 rounded-lg text-teal-600 font-bold">🍔</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Large Intestine</h4>
+                        <p class="text-sm text-slate-500 mt-1">
+                            After digestion, excess water in the undigested food is re-absorbed into the body across the walls of the large intestine via osmosis.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROGRESS CHECK: OSMOSIS -->
+            <div class="mt-4 bg-teal-50 p-6 rounded-xl border border-teal-100">
+                <h3 class="font-bold text-teal-800 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                    Progress Check: Osmosis
+                </h3>
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-700 font-medium">1. What type of membrane is required for osmosis to take place?</p>
+                    <input type="text" id="osm-q1" placeholder="Enter your answer..." class="w-full md:w-64 p-2 border rounded text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                    <button onclick="checkSectionProgress('osm', 1)" class="bg-teal-600 text-white px-4 py-2 rounded text-xs font-bold hover:bg-teal-700 transition">Check Answer</button>
+                    <div id="osm-feedback" class="text-xs font-bold mt-2 hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: REQUIRED PRACTICAL -->
+        <section id="practical" class="scroll-mt-20">
+            <div class="flex items-center space-x-4 mb-8">
+                <div class="p-3 bg-purple-100 text-purple-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold">Required Practical: Osmosis in Potatoes</h2>
+            </div>
+
+            <div class="space-y-8">
+                <!-- Task 1: Method Ordering -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4">Task 1: Order the Method</h3>
+                    <p class="text-sm text-slate-500 mb-6">Select the steps in the correct chronological order to investigate potato mass changes.</p>
+                    <div id="method-container" class="space-y-2">
+                        <!-- Method items injected by JS -->
+                    </div>
+                    <div class="mt-6 flex items-center space-x-4">
+                        <button onclick="checkMethodOrder()" class="bg-purple-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-purple-700 transition">Check Order</button>
+                        <div id="method-feedback" class="text-sm font-medium"></div>
+                    </div>
+                </div>
+
+                <!-- Potato Cylinder Simulation -->
+                <div class="card p-6 bg-slate-50 border border-slate-200">
+                    <h3 class="text-xl font-semibold mb-2">Simulation: Potato Volume Change</h3>
+                    <p class="text-sm text-slate-500 mb-6">Adjust the sugar concentration to see how the potato cylinder reacts.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-6">
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Sugar Concentration (Molarity)</label>
+                                <input type="range" id="conc-slider" min="0" max="0.8" step="0.1" value="0.2" class="w-full h-2 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <div class="flex justify-between text-xs font-bold text-slate-400 mt-2">
+                                    <span>0.0 M (Pure Water)</span>
+                                    <span>0.4 M</span>
+                                    <span>0.8 M (Very Salty)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg border-2 border-dashed border-slate-200 bg-white">
+                                <div id="sim-status" class="text-center font-bold text-lg mb-1">...</div>
+                                <div id="sim-explanation" class="text-sm text-slate-500 text-center italic">Adjust slider to begin.</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center justify-center p-4">
+                            <div class="relative w-32 h-64 tube flex flex-col items-center justify-end pb-8">
+                                <div id="potato-visual" class="potato-cylinder w-12 h-40 bg-orange-200 border-2 border-orange-300 shadow-inner rounded-sm"></div>
+                            </div>
+                            <span class="mt-4 text-xs font-bold uppercase text-slate-400 tracking-widest">Boiling Tube</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task 2: Data, Calculation & Concurrent Graphing -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="card p-6 overflow-x-auto">
+                        <h3 class="text-xl font-semibold mb-4">Task 2: Results Table</h3>
+                        <p class="text-sm text-slate-500 mb-6">Calculate the change in mass and percentage change. The graph updates as you type!</p>
+                        <table class="w-full text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-left">
+                                    <th class="p-2 border">Conc (M)</th>
+                                    <th class="p-2 border">Initial (g)</th>
+                                    <th class="p-2 border">Final (g)</th>
+                                    <th class="p-2 border">% Change</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-body">
+                                <!-- Rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card p-6 flex flex-col items-center">
+                        <h3 class="text-xl font-semibold mb-4 self-start">Interactive Analysis Graph</h3>
+                        <div class="relative w-full h-64 bg-white border border-slate-200 rounded-lg p-4">
+                            <svg id="analysis-svg" width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="none">
+                                <!-- Y Axis -->
+                                <line x1="50" y1="20" x2="50" y2="280" stroke="#64748b" stroke-width="2" />
+                                <!-- X Axis (Zero line) -->
+                                <line x1="50" y1="150" x2="380" y2="150" stroke="#94a3b8" stroke-width="1" />
+                                <line x1="50" y1="280" x2="380" y2="280" stroke="#64748b" stroke-width="2" />
+                                
+                                <!-- Labels -->
+                                <text x="215" y="295" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">Concentration (M)</text>
+                                <text x="15" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569" transform="rotate(-90 15,150)">% Change in Mass</text>
+                                
+                                <!-- Grid Lines -->
+                                <g id="graph-grid"></g>
+                                <!-- Line path -->
+                                <path id="best-fit-line" d="" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 1000" />
+                                <!-- Data points -->
+                                <g id="point-markers"></g>
+                                <!-- Isotonic Marker -->
+                                <g id="isotonic-marker" style="display:none">
+                                    <circle cx="218" cy="150" r="5" fill="#10b981" />
+                                    <text x="228" y="145" font-size="10" font-weight="bold" fill="#047857">Isotonic Point (~0.48M)</text>
+                                </g>
+                            </svg>
+                        </div>
+                        <p class="mt-4 text-[10px] text-slate-400 italic">Complete all table entries to reveal the full trend line.</p>
+                    </div>
+                </div>
+
+                <!-- PROGRESS CHECK: TASK 2 / ANALYSIS -->
+                <div class="mt-8 bg-purple-50 p-6 rounded-xl border border-purple-100">
+                    <h3 class="font-bold text-purple-800 mb-4 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        Progress Check: Data Analysis
+                    </h3>
+                    <div class="space-y-6">
+                        <div>
+                            <p class="text-sm text-slate-700 font-medium mb-2">1. Why is it important to calculate the <strong>percentage change</strong> in mass instead of just the absolute change?</p>
+                            <input type="text" id="task2-q1" placeholder="Enter your reason..." class="w-full p-2 border rounded text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-700 font-medium mb-2">2. Looking at your graph, what is the concentration of the potato cell sap? (The isotonic point)</p>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" id="task2-q2" step="0.01" placeholder="Molarity..." class="w-32 p-2 border rounded text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                                <span class="text-sm font-bold">M</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-700 font-medium mb-2">3. Describe the pattern in the graph.</p>
+                            <textarea id="task2-q3" rows="2" placeholder="Describe the relationship..." class="w-full p-2 border rounded text-sm focus:ring-2 focus:ring-purple-500 outline-none"></textarea>
+                        </div>
+                        <button onclick="checkSectionProgress('task2', 1)" class="bg-purple-600 text-white px-4 py-2 rounded text-xs font-bold hover:bg-purple-700 transition">Check Answers</button>
+                        <div id="task2-feedback" class="text-xs font-bold mt-2 hidden p-3 bg-white/50 rounded border"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ACTIVE TRANSPORT -->
+        <section id="active-transport" class="scroll-mt-20">
+            <div class="flex items-center space-x-4 mb-8">
+                <div class="p-3 bg-orange-100 text-orange-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold">Active Transport</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                <div class="space-y-6">
+                    <div class="bg-orange-50 p-6 rounded-xl border border-orange-100">
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            Active transport is the movement of molecules from a <strong class="text-orange-700 underline decoration-orange-300">low concentration</strong> to a <strong class="text-orange-700 underline decoration-orange-300">high concentration</strong> using energy (ATP).
+                        </p>
+                        <div class="flex items-center space-x-3 text-orange-800 font-bold mb-4">
+                            <span class="bg-orange-200 px-2 py-1 rounded">REQUIRES ATP (ENERGY)</span>
+                        </div>
+                        <p class="text-sm text-slate-600 italic">
+                            Unlike diffusion and osmosis, this process moves particles <strong>up or against</strong> a concentration gradient.
+                        </p>
+                    </div>
+                    
+                    <!-- Biological Examples: Active Transport -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 bg-white border border-orange-100 rounded-lg shadow-sm">
+                            <h4 class="font-bold text-orange-700 mb-2">Plant Roots</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Plants absorb <strong>mineral ions</strong> from the soil into root hair cells. Concentration of ions is often lower in the soil than in the cell.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-white border border-orange-100 rounded-lg shadow-sm">
+                            <h4 class="font-bold text-orange-700 mb-2">Small Intestine</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                <strong>Food nutrients</strong> (glucose, amino acids, fatty acids, and glycerol) are absorbed from the gut into the blood capillaries.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interactive-box h-64 bg-slate-50 relative overflow-hidden flex flex-col items-center justify-center">
+                    <div class="w-full h-2 bg-slate-400 my-4 relative">
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-orange-500 rounded flex items-center justify-center text-white font-bold text-[10px] animate-bounce">ATP</div>
+                    </div>
+                    <div class="flex justify-between w-full px-12">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Low Conc. (Soil/Gut)</div>
+                        <div class="text-xs font-bold text-slate-900 uppercase tracking-tighter">High Conc. (Cell/Blood)</div>
+                    </div>
+                    <!-- Particles moving against gradient -->
+                    <div id="active-sim-particles"></div>
+                </div>
+            </div>
+
+            <!-- PROGRESS CHECK: ACTIVE TRANSPORT -->
+            <div class="mt-8 bg-orange-50 p-6 rounded-xl border border-orange-100">
+                <h3 class="font-bold text-orange-800 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                    Progress Check: Active Transport
+                </h3>
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-700 font-medium">1. Name one substance absorbed in the small intestine via active transport.</p>
+                    <input type="text" id="at-q1" placeholder="Enter your answer..." class="w-full md:w-64 p-2 border rounded text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                    <button onclick="checkSectionProgress('at', 1)" class="bg-orange-600 text-white px-4 py-2 rounded text-xs font-bold hover:bg-orange-700 transition">Check Answer</button>
+                    <div id="at-feedback" class="text-xs font-bold mt-2 hidden"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 px-4 text-center">
+        <p class="mt-2 text-[10px] uppercase tracking-widest">Interactive Classroom Resource &copy; 2024</p>
+    </footer>
+
+    <script>
+        // --- DIFFUSION SIMULATION ---
+        function resetDiffusion() {
+            const container = document.getElementById('particle-container');
+            container.innerHTML = '';
+            const count = 40;
+            const containerWidth = container.offsetWidth;
+            const containerHeight = container.offsetHeight;
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle bg-blue-400 w-2 h-2';
+                
+                let x = Math.random() * (containerWidth * 0.3);
+                let y = Math.random() * containerHeight;
+                
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                container.appendChild(particle);
+                animateParticle(particle, containerWidth, containerHeight);
+            }
+        }
+
+        function animateParticle(el, w, h) {
+            let x = parseFloat(el.style.left);
+            let y = parseFloat(el.style.top);
+            let dx = (Math.random() - 0.2) * 1.5;
+            let dy = (Math.random() - 0.5) * 1.5;
+
+            function step() {
+                x += dx; y += dy;
+                if (x <= 0 || x >= w - 8) dx *= -1;
+                if (y <= 0 || y >= h - 8) dy *= -1;
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        // --- OSMOSIS SVG INJECTION ---
+        function initOsmosis() {
+            const group = document.getElementById('osmosis-molecules');
+            for(let i=0; i<30; i++) {
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                c.setAttribute("r", "2");
+                c.setAttribute("fill", "#3b82f6");
+                let x = i < 20 ? Math.random() * 140 : 160 + Math.random() * 130;
+                c.setAttribute("cx", x);
+                c.setAttribute("cy", Math.random() * 150);
+                group.appendChild(c);
+                if (i < 20) {
+                    const anim = document.createElementNS("http://www.w3.org/2000/svg", "animate");
+                    anim.setAttribute("attributeName", "cx");
+                    anim.setAttribute("from", x);
+                    anim.setAttribute("to", x + 10);
+                    anim.setAttribute("dur", (Math.random() * 2 + 2) + "s");
+                    anim.setAttribute("repeatCount", "indefinite");
+                    c.appendChild(anim);
+                }
+            }
+            for(let i=0; i<5; i++) {
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                c.setAttribute("cx", 180 + Math.random() * 100);
+                c.setAttribute("cy", 20 + Math.random() * 110);
+                c.setAttribute("r", "8");
+                c.setAttribute("fill", "#ef4444");
+                group.appendChild(c);
+            }
+        }
+
+        // --- POTATO CYLINDER SIMULATION ---
+        function initPotatoSim() {
+            const slider = document.getElementById('conc-slider');
+            const potato = document.getElementById('potato-visual');
+            const status = document.getElementById('sim-status');
+            const explanation = document.getElementById('sim-explanation');
+
+            const update = () => {
+                const conc = parseFloat(slider.value);
+                let scaleH, scaleW, label, desc, color;
+                if (conc < 0.25) {
+                    scaleH = 1 + (0.25 - conc) * 0.8;
+                    scaleW = 1 + (0.25 - conc) * 0.4;
+                    label = "Gains Water (Turgid)";
+                    desc = "Water moves into the potato cells from high to low water potential.";
+                    color = "text-blue-600";
+                } else if (conc > 0.3) {
+                    scaleH = 1 - (conc - 0.3) * 0.4;
+                    scaleW = 1 - (conc - 0.3) * 0.2;
+                    label = "Loses Water (Flaccid)";
+                    desc = "Water moves out of the cells into the concentrated solution.";
+                    color = "text-red-600";
+                } else {
+                    scaleH = 1; scaleW = 1; label = "No Net Change (Isotonic)";
+                    desc = "Concentration inside matches outside. Equilibrium reached.";
+                    color = "text-slate-600";
+                }
+                potato.style.transform = `scale(${scaleW}, ${scaleH})`;
+                status.innerText = label;
+                status.className = "text-center font-bold text-lg mb-1 " + color;
+                explanation.innerText = desc;
+            };
+            slider.addEventListener('input', update);
+            update();
+        }
+
+        // --- CONCURRENT GRAPHING SYSTEM ---
+        const resultsData = [
+            { conc: 0.0, initial: 1.20, final: 1.45, correctPerc: 21.0 },
+            { conc: 0.2, initial: 1.20, final: 1.35, correctPerc: 12.5 },
+            { conc: 0.4, initial: 1.10, final: 1.14, correctPerc: 3.7 },
+            { conc: 0.6, initial: 1.30, final: 1.23, correctPerc: -5.4 },
+            { conc: 0.8, initial: 1.40, final: 1.30, correctPerc: -7.1 }
+        ];
+
+        let userGraphData = resultsData.map(d => ({ x: d.conc, y: null, isValid: false }));
+
+        function initGraphSkeleton() {
+            const grid = document.getElementById('graph-grid');
+            [0, 0.2, 0.4, 0.6, 0.8].forEach(x => {
+                const px = 50 + (x / 0.8) * 330;
+                grid.innerHTML += `<line x1="${px}" y1="280" x2="${px}" y2="285" stroke="#64748b" />`;
+                grid.innerHTML += `<text x="${px}" y="295" text-anchor="middle" font-size="10" fill="#64748b">${x.toFixed(1)}</text>`;
+            });
+            [-10, 0, 10, 20, 30].forEach(y => {
+                const py = 150 - (y / 30) * 130;
+                grid.innerHTML += `<line x1="45" y1="${py}" x2="50" y2="${py}" stroke="#64748b" />`;
+                grid.innerHTML += `<text x="40" y="${py+4}" text-anchor="end" font-size="10" fill="#64748b">${y}%</text>`;
+            });
+        }
+
+        function updateGraph() {
+            const markers = document.getElementById('point-markers');
+            const line = document.getElementById('best-fit-line');
+            const iso = document.getElementById('isotonic-marker');
+            markers.innerHTML = '';
+            
+            let points = [];
+            userGraphData.forEach(d => {
+                if (d.isValid) {
+                    const px = 50 + (d.x / 0.8) * 330;
+                    const py = 150 - (d.y / 30) * 130;
+                    markers.innerHTML += `<circle class="data-point" cx="${px}" cy="${py}" r="4" fill="#3b82f6" stroke="white" stroke-width="1" />`;
+                    points.push({x: px, y: py});
+                }
+            });
+
+            if (points.length >= 2) {
+                let d = `M ${points[0].x} ${points[0].y}`;
+                for(let i=1; i<points.length; i++) d += ` L ${points[i].x} ${points[i].y}`;
+                line.setAttribute('d', d);
+                if (points.length === resultsData.length) {
+                    const length = line.getTotalLength();
+                    line.style.strokeDasharray = length;
+                    line.style.strokeDashoffset = length;
+                    setTimeout(() => line.style.strokeDashoffset = "0", 100);
+                    iso.style.display = 'block';
+                } else {
+                    line.style.strokeDasharray = "none";
+                    iso.style.display = 'none';
+                }
+            } else {
+                line.setAttribute('d', '');
+            }
+        }
+
+        function initResults() {
+            const body = document.getElementById('results-body');
+            resultsData.forEach((row, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2 border font-bold">${row.conc}</td>
+                    <td class="p-2 border">${row.initial.toFixed(2)}</td>
+                    <td class="p-2 border">${row.final.toFixed(2)}</td>
+                    <td class="p-2 border">
+                        <input type="text" class="perc-input w-full p-1 border rounded text-xs" placeholder="? %">
+                    </td>
+                `;
+                body.appendChild(tr);
+
+                const percInput = tr.querySelector('.perc-input');
+                percInput.addEventListener('input', () => {
+                    const val = parseFloat(percInput.value);
+                    if (!isNaN(val) && Math.abs(val - row.correctPerc) < 0.5) {
+                        percInput.className = "perc-input w-full p-1 border rounded text-xs bg-green-50 text-green-700 font-bold border-green-200";
+                        userGraphData[i].y = val;
+                        userGraphData[i].isValid = true;
+                    } else {
+                        percInput.className = "perc-input w-full p-1 border rounded text-xs" + (percInput.value ? " bg-red-50" : "");
+                        userGraphData[i].isValid = false;
+                    }
+                    updateGraph();
+                });
+            });
+        }
+
+        // --- METHOD ORDERING ---
+        const methodSteps = [
+            "Use a cork borer to cut five potato chips and trim them to the same length using a scalpel",
+            "Measure the mass of each potato chip using a scale balance and record it in a table.",
+            "Measure 10cm3 of distilled water into a boiling tube, put a potato chip in it and label it 0M.",
+            "Measure 10cm3 of 0.2M, 0.4M, 0.6M, and 0.8M into four boiling tubes and put a potato chip into each boiling tube.",
+            "Leave the potato chips in the boiling tubes for an hour.",
+            "Remove the potato chips from the boiling tubes, blot them with tissue paper, measure the final mass and record them in a table.",
+            "Calculate the percentage change in mass of each potato chip.",
+            "Plot a graph of the concentration of salt solution against the percentage change in mass of the potato chips."
+        ];
+
+        function initMethod() {
+            const container = document.getElementById('method-container');
+            const shuffled = [...methodSteps].sort(() => Math.random() - 0.5);
+            shuffled.forEach((step, i) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center space-x-4 bg-white p-2 rounded-lg border text-xs";
+                div.innerHTML = `
+                    <select class="step-rank border rounded p-1 font-bold text-purple-600 outline-none">
+                        <option value="">?</option>
+                        ${methodSteps.map((_, idx) => `<option value="${idx+1}">${idx+1}</option>`).join('')}
+                    </select>
+                    <span>${step}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkMethodOrder() {
+            const ranks = document.querySelectorAll('.step-rank');
+            let correct = 0;
+            ranks.forEach(select => {
+                const val = parseInt(select.value);
+                const stepText = select.nextElementSibling.innerText;
+                if (val === methodSteps.indexOf(stepText) + 1) {
+                    select.parentElement.classList.add('border-green-200', 'bg-green-50');
+                    correct++;
+                } else select.parentElement.classList.add('border-red-200', 'bg-red-50');
+            });
+            document.getElementById('method-feedback').innerText = `Correct: ${correct}/${methodSteps.length}`;
+        }
+
+        // --- PROGRESS CHECK LOGIC ---
+        function checkSectionProgress(section, qNum) {
+            const feedback = document.getElementById(`${section}-feedback`);
+            feedback.classList.remove('hidden', 'text-green-600', 'text-red-600');
+            let correct = false;
+            let explanation = "";
+
+            if (section === 'diff') {
+                const selected = document.querySelector('input[name="diff-q1"]:checked');
+                if (selected && selected.value === "1") {
+                    correct = true;
+                    explanation = "Correct! Heat increases the kinetic energy of particles, making them move faster.";
+                } else {
+                    explanation = "Incorrect. Remember that temperature increases kinetic energy.";
+                }
+            } else if (section === 'osm') {
+                const val = document.getElementById('osm-q1').value.toLowerCase().trim();
+                if (val.includes('partially') || val.includes('semi') || val.includes('selectively')) {
+                    correct = true;
+                    explanation = "Excellent! It must be a partially (or semi) permeable membrane.";
+                } else {
+                    explanation = "Not quite. Think about the special membrane that only lets water through.";
+                }
+            } else if (section === 'task2') {
+                const q1Val = document.getElementById('task2-q1').value.toLowerCase().trim();
+                const q2Val = parseFloat(document.getElementById('task2-q2').value);
+                const q3Val = document.getElementById('task2-q3').value.toLowerCase().trim();
+                
+                let q1Correct = (q1Val.includes('initial') || q1Val.includes('starting')) && (q1Val.includes('different') || q1Val.includes('vary'));
+                let q2Correct = !isNaN(q2Val) && Math.abs(q2Val - 0.48) <= 0.05;
+                let q3Correct = (q3Val.includes('increase') && q3Val.includes('decrease')) || q3Val.includes('negative correlation') || q3Val.includes('downward');
+                
+                if (q1Correct && q2Correct && q3Correct) {
+                    correct = true;
+                    explanation = "Fantastic! You've correctly identified the need for percentages, found the isotonic point, and described the negative relationship (as concentration increases, mass change decreases).";
+                } else {
+                    explanation = "Review your answers. Hint: Q1 - Chips had different starting masses. Q2 - Check where your line crosses 0% (~0.48M). Q3 - Note how mass change goes from positive to negative as sugar increases.";
+                }
+            } else if (section === 'at') {
+                const val = document.getElementById('at-q1').value.toLowerCase().trim();
+                const validAnswers = ['glucose', 'amino acid', 'amino acids', 'ion', 'ions', 'mineral ions', 'minerals'];
+                if (validAnswers.some(ans => val.includes(ans))) {
+                    correct = true;
+                    explanation = "Spot on! These are often absorbed against a gradient in the intestine or roots.";
+                } else {
+                    explanation = "Try again. Hint: Think about what the small intestine absorbs into the blood.";
+                }
+            }
+
+            feedback.innerText = explanation;
+            feedback.classList.add(correct ? 'text-green-600' : 'text-red-600');
+            feedback.classList.remove('hidden');
+        }
+
+        window.onload = () => {
+            resetDiffusion(); initOsmosis(); initMethod(); initResults(); initPotatoSim(); initGraphSkeleton();
+        };
+    </script>
+</body>
+</html>
